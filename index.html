@@ -23,6 +23,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: background-color 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .text-accent {
@@ -45,7 +46,7 @@
       position: fixed;
       inset: 0;
       z-index: 0;
-      background: #06040d;
+      background: transparent;
       overflow: hidden;
     }
 
@@ -131,10 +132,10 @@
     }
 
     .lyric-line.inactive {
-      color: rgba(255, 255, 255, 0.28);
-      opacity: 0.25;
+      color: rgba(255, 255, 255, 0.48);
+      opacity: 0.45;
       transform: scale(0.96) translateZ(0);
-      filter: blur(1.5px);
+      filter: blur(0.4px);
     }
 
     .custom-progress {
@@ -264,7 +265,8 @@
   </div>
   <div class="noise-overlay"></div>
 
-  <audio id="audio-player"></audio>
+  <audio id="audio-player-1"></audio>
+  <audio id="audio-player-2"></audio>
 
   <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 flex justify-between items-center z-30 relative h-14">
     <div class="flex items-center space-x-2.5 sm:space-x-3.5">
@@ -311,7 +313,7 @@
     </div>
   </header>
 
-  <main class="w-full max-w-7xl mx-auto px-4 md:px-8 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch py-2 z-10 relative min-h-0 overflow-hidden">
+  <main class="w-full max-w-7xl mx-auto px-4 md:px-8 flex-grow flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6 items-stretch py-2 z-10 relative min-h-0 overflow-hidden">
     
     <div class="hidden lg:flex lg:col-span-3 flex-col space-y-4 min-h-0 py-2">
       <div class="glass-panel rounded-3xl p-4 flex flex-col flex-grow min-h-0 shadow-xl">
@@ -340,7 +342,7 @@
       </div>
     </div>
 
-    <div class="lg:col-span-5 h-[42vh] lg:h-auto flex flex-col relative w-full overflow-hidden justify-center rounded-3xl glass-panel p-4 md:p-6 shadow-2xl min-h-0">
+    <div class="order-2 lg:order-none lg:col-span-5 h-[42vh] lg:h-auto flex flex-col relative w-full overflow-hidden justify-center rounded-3xl glass-panel p-4 md:p-6 shadow-2xl min-h-0">
       <div id="lyrics-intro-card" class="absolute inset-0 flex flex-col items-center justify-center text-center space-y-4 px-8 z-10 transition-all duration-500 pointer-events-none">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10">
           <i class="fa-solid fa-music text-accent text-base sm:text-lg"></i>
@@ -359,7 +361,7 @@
       </div>
     </div>
 
-    <div class="lg:col-span-4 flex flex-col items-center justify-center space-y-3 lg:space-y-6 max-w-md mx-auto w-full min-h-0 py-2">
+    <div class="order-1 lg:order-none lg:col-span-4 flex flex-col items-center justify-center space-y-3 lg:space-y-6 max-w-md mx-auto w-full min-h-0 py-2">
       
       <div class="flex items-center justify-between w-full max-w-[290px] track-pill rounded-full px-4 py-1.5 text-xs text-neutral-300">
         <div class="flex items-center space-x-2">
@@ -376,8 +378,8 @@
         </div>
       </div>
 
-      <div class="relative w-44 h-44 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-72 lg:h-72 xl:w-80 xl:h-80 flex items-center justify-center group" id="art-container">
-        <canvas id="visualizer-canvas" class="absolute inset-0 w-full h-full opacity-100 z-0"></canvas>
+      <div class="relative w-44 h-44 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-72 lg:h-72 xl:w-80 xl:h-80 flex items-center justify-center group overflow-visible" id="art-container">
+        <canvas id="visualizer-canvas" class="absolute -inset-10 w-[calc(100%+5rem)] h-[calc(100%+5rem)] opacity-100 z-0 pointer-events-none"></canvas>
         <div id="album-art-container" class="w-32 h-32 sm:w-38 sm:h-38 md:w-48 md:h-48 lg:w-52 lg:h-52 xl:w-56 xl:h-56 rounded-full bg-neutral-950/80 overflow-hidden vinyl-glow flex items-center justify-center relative border border-white/10 z-10">
           <div id="art-fallback" class="z-10 flex flex-col items-center justify-center text-center p-6 space-y-3">
             <i class="fa-solid fa-headphones text-2xl sm:text-3xl text-neutral-600 transition-colors duration-500"></i>
@@ -481,7 +483,7 @@
       <div class="py-5 flex flex-col items-center text-center space-y-4">
         <div class="w-24 h-24 rounded-2xl bg-neutral-900 border border-white/15 overflow-hidden shadow-lg flex items-center justify-center">
           <img id="meta-album-art" class="w-full h-full object-cover hidden" src="" alt="Album Art">
-          <i id="meta-art-fallback" class="fa-solid fa-compact-disc text-3xl text-neutral-600 animate-spin" style="animation-duration: 8s;"></i>
+          <i id="meta-art-fallback" class="fa-solid fa-compact-disc text-3xl text-neutral-600 animate-spin" style="animation-duration: 8s("px-3 py-1.5 sm:px-4 sm:py-2"></i>
         </div>
         <div class="space-y-1">
           <h5 id="meta-track-title" class="font-bold text-lg text-white">No Track Loaded</h5>
@@ -511,7 +513,13 @@
   </div>
 
   <script>
-    const audioPlayer = document.getElementById('audio-player');
+    const player1 = document.getElementById('audio-player-1');
+    const player2 = document.getElementById('audio-player-2');
+    
+    let activePlayer = player1;
+    let inactivePlayer = player2;
+    let preloadedIndex = -1;
+
     const multiFileInput = document.getElementById('multi-file-input');
     const mobileFileInput = document.getElementById('mobile-file-input');
     const dropZone = document.getElementById('drop-zone');
@@ -571,7 +579,6 @@
     let audioContext;
     let analyser;
     let dataArray;
-    let sourceNode;
     let visualizerAnimationId;
     let isMuted = false;
     let previousVolume = 0.8;
@@ -588,35 +595,40 @@
         glow2: 'radial-gradient(circle, rgba(236, 72, 153, 0.4) 0%, rgba(0, 0, 0, 0) 70%)',
         glow3: 'radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, rgba(0, 0, 0, 0) 70%)',
         accent: '#f472b6',
-        accentRgb: '244, 114, 182'
+        accentRgb: '244, 114, 182',
+        bg: '#0a0516'
       },
       emerald: {
         glow1: 'radial-gradient(circle, rgba(20, 184, 166, 0.55) 0%, rgba(0, 0, 0, 0) 70%)',
         glow2: 'radial-gradient(circle, rgba(52, 211, 153, 0.45) 0%, rgba(0, 0, 0, 0) 70%)',
         glow3: 'radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(0, 0, 0, 0) 70%)',
         accent: '#34d399',
-        accentRgb: '52, 211, 153'
+        accentRgb: '52, 211, 153',
+        bg: '#020906'
       },
       sunset: {
         glow1: 'radial-gradient(circle, rgba(239, 68, 68, 0.5) 0%, rgba(0, 0, 0, 0) 70%)',
         glow2: 'radial-gradient(circle, rgba(245, 158, 11, 0.45) 0%, rgba(0, 0, 0, 0) 70%)',
         glow3: 'radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, rgba(0, 0, 0, 0) 70%)',
         accent: '#f59e0b',
-        accentRgb: '245, 158, 11'
+        accentRgb: '245, 158, 11',
+        bg: '#0c0402'
       },
       oceanic: {
         glow1: 'radial-gradient(circle, rgba(6, 182, 212, 0.5) 0%, rgba(0, 0, 0, 0) 70%)',
         glow2: 'radial-gradient(circle, rgba(59, 130, 246, 0.45) 0%, rgba(0, 0, 0, 0) 70%)',
         glow3: 'radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, rgba(0, 0, 0, 0) 70%)',
         accent: '#22d3ee',
-        accentRgb: '34, 211, 238'
+        accentRgb: '34, 211, 238',
+        bg: '#020710'
       },
       monochrome: {
         glow1: 'radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(0, 0, 0, 0) 70%)',
         glow2: 'radial-gradient(circle, rgba(156, 163, 175, 0.25) 0%, rgba(0, 0, 0, 0) 70%)',
         glow3: 'radial-gradient(circle, rgba(209, 213, 219, 0.15) 0%, rgba(0, 0, 0, 0) 70%)',
         accent: '#f3f4f6',
-        accentRgb: '243, 244, 246'
+        accentRgb: '243, 244, 246',
+        bg: '#0a0a0a'
       }
     };
 
@@ -628,6 +640,7 @@
       if (glow3) glow3.style.background = theme.glow3;
       document.documentElement.style.setProperty('--theme-accent', theme.accent);
       document.documentElement.style.setProperty('--theme-accent-rgb', theme.accentRgb);
+      document.body.style.backgroundColor = theme.bg;
       localStorage.setItem('auraplayer-theme', themeId);
     }
 
@@ -683,21 +696,25 @@
         const bufferLength = analyser.frequencyBinCount;
         dataArray = new Uint8Array(bufferLength);
         
-        sourceNode = audioContext.createMediaElementSource(audioPlayer);
-        sourceNode.connect(analyser);
+        const sourceNode1 = audioContext.createMediaElementSource(player1);
+        sourceNode1.connect(analyser);
+
+        const sourceNode2 = audioContext.createMediaElementSource(player2);
+        sourceNode2.connect(analyser);
+
         analyser.connect(audioContext.destination);
 
         startVisualizer();
       } catch (e) {
-        console.error("Audio initialization blocked or not supported:", e);
+        console.error(e);
       }
     }
 
     function startVisualizer() {
       const ctx = visualizerCanvas.getContext('2d');
       const resizeCanvas = () => {
-        visualizerCanvas.width = visualizerCanvas.parentElement.clientWidth || 300;
-        visualizerCanvas.height = visualizerCanvas.parentElement.clientHeight || 300;
+        visualizerCanvas.width = (visualizerCanvas.parentElement.clientWidth || 300) + 80;
+        visualizerCanvas.height = (visualizerCanvas.parentElement.clientHeight || 300) + 80;
       };
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
@@ -731,14 +748,15 @@
         const count = 72;
         const centerX = w / 2;
         const centerY = h / 2;
-        const baseRadius = Math.min(w, h) * 0.38;
+        const baseRadius = Math.min(w - 80, h - 80) * 0.38;
         
         swirlRotation += 0.003 + (bassAvg * 0.015);
 
         for (let i = 0; i < count; i++) {
           const value = dataArray[i * 2] || 0;
           const percent = value / 255;
-          const amplitude = percent * 38;
+          const maxAmplitude = Math.min(w - 80, h - 80) * 0.16;
+          const amplitude = percent * maxAmplitude;
           
           const angle = (i / count) * Math.PI * 2 + swirlRotation;
           
@@ -816,7 +834,7 @@
 
         p.addEventListener('click', () => {
           initAudioContext();
-          audioPlayer.currentTime = line.time;
+          activePlayer.currentTime = line.time;
           updateLyricsHighlight(line.time);
         });
 
@@ -923,9 +941,12 @@
     function removeTrack(index) {
       playlist.splice(index, 1);
       if (currentTrackIndex === index) {
-        audioPlayer.pause();
-        audioPlayer.src = "";
+        activePlayer.pause();
+        activePlayer.src = "";
+        inactivePlayer.pause();
+        inactivePlayer.src = "";
         currentTrackIndex = -1;
+        preloadedIndex = -1;
         if (songTitle) songTitle.textContent = "No Track";
         if (songArtist) songArtist.textContent = "Awaiting file upload";
         if (albumArt) albumArt.classList.add('hidden');
@@ -939,12 +960,94 @@
       populatePlaylistUI();
     }
 
+    function getNextTrackIndex() {
+      if (playlist.length === 0) return -1;
+      const isAutoplayChecked = (autoplayToggle && autoplayToggle.checked) || (mobileAutoplayToggle && mobileAutoplayToggle.checked);
+      if (isRepeat) {
+        return currentTrackIndex;
+      } else if (isShuffle) {
+        return Math.floor(Math.random() * playlist.length);
+      } else if (isAutoplayChecked) {
+        let nextIndex = currentTrackIndex + 1;
+        if (nextIndex >= playlist.length) {
+          nextIndex = 0;
+        }
+        return nextIndex;
+      }
+      return -1;
+    }
+
+    function preloadNextTrack() {
+      if (playlist.length <= 1) return;
+      const nextIndex = getNextTrackIndex();
+      if (nextIndex !== -1 && preloadedIndex !== nextIndex) {
+        const masterVol = volumeSlider ? volumeSlider.value / 100 : 0.8;
+        inactivePlayer.src = playlist[nextIndex].src;
+        inactivePlayer.volume = isMuted ? 0 : masterVol;
+        inactivePlayer.load();
+        preloadedIndex = nextIndex;
+      }
+    }
+
+    function playNextTrackGapless() {
+      const nextIndex = getNextTrackIndex();
+      if (nextIndex === -1) return;
+
+      if (preloadedIndex === nextIndex && inactivePlayer.src) {
+        const temp = activePlayer;
+        activePlayer = inactivePlayer;
+        inactivePlayer = temp;
+
+        currentTrackIndex = nextIndex;
+        preloadedIndex = -1;
+
+        const track = playlist[currentTrackIndex];
+        if (songTitle) songTitle.textContent = track.title;
+        if (songArtist) songArtist.textContent = track.artist;
+        
+        if (track.art && track.art !== '') {
+          if (albumArt) {
+            albumArt.src = track.art;
+            albumArt.classList.remove('hidden');
+          }
+          if (artFallback) artFallback.classList.add('hidden');
+        } else {
+          if (albumArt) albumArt.classList.add('hidden');
+          if (artFallback) artFallback.classList.remove('hidden');
+        }
+
+        const fileExtension = track.fileName ? track.fileName.split('.').pop().toUpperCase() : 'MP3';
+        if (audioFormatBadge) audioFormatBadge.textContent = fileExtension;
+        if (audioSpecLabel) audioSpecLabel.textContent = track.codecInfo || "Processing Stream";
+
+        parsedLyrics = track.lyrics || [];
+        renderLyrics(parsedLyrics);
+        resetState();
+        populatePlaylistUI();
+
+        activePlayer.play().catch(err => {
+          console.error(err);
+        });
+      } else {
+        loadTrack(nextIndex);
+      }
+    }
+
     function loadTrack(index) {
       if (index < 0 || index >= playlist.length) return;
-      currentTrackIndex = index;
-      const track = playlist[index];
 
-      audioPlayer.src = track.src;
+      activePlayer.pause();
+      inactivePlayer.pause();
+
+      currentTrackIndex = index;
+      preloadedIndex = -1;
+
+      const track = playlist[index];
+      const masterVol = volumeSlider ? volumeSlider.value / 100 : 0.8;
+
+      activePlayer.src = track.src;
+      activePlayer.volume = isMuted ? 0 : masterVol;
+      
       if (songTitle) songTitle.textContent = track.title;
       if (songArtist) songArtist.textContent = track.artist;
       
@@ -969,8 +1072,8 @@
       populatePlaylistUI();
 
       initAudioContext();
-      audioPlayer.play().catch(err => {
-        console.log("Interactive media playback starting safeguard:", err);
+      activePlayer.play().catch(err => {
+        console.error(err);
       });
     }
 
@@ -1182,65 +1285,70 @@
     if (playPauseBtn) {
       playPauseBtn.addEventListener('click', () => {
         initAudioContext();
-        if (audioPlayer.paused) {
-          audioPlayer.play().catch(e => console.log("Playback interaction handler active"));
+        if (activePlayer.paused) {
+          activePlayer.play().catch(e => console.error(e));
         } else {
-          audioPlayer.pause();
+          activePlayer.pause();
         }
       });
     }
 
-    audioPlayer.addEventListener('play', () => {
-      if (playIcon) playIcon.className = "fa-solid fa-pause text-sm";
-      if (artContainer) artContainer.classList.add('playing');
-    });
+    function setupAudioPlayer(player) {
+      player.addEventListener('play', () => {
+        if (player !== activePlayer) return;
+        if (playIcon) playIcon.className = "fa-solid fa-pause text-sm";
+        if (artContainer) artContainer.classList.add('playing');
+      });
 
-    audioPlayer.addEventListener('pause', () => {
-      if (playIcon) playIcon.className = "fa-solid fa-play text-sm ml-0.5";
-      if (artContainer) artContainer.classList.remove('playing');
-    });
+      player.addEventListener('pause', () => {
+        if (player !== activePlayer) return;
+        if (playIcon) playIcon.className = "fa-solid fa-play text-sm ml-0.5";
+        if (artContainer) artContainer.classList.remove('playing');
+      });
 
-    audioPlayer.addEventListener('timeupdate', () => {
-      if (isNaN(audioPlayer.duration)) return;
-      const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
-      if (progressBar) progressBar.value = progress;
-      if (timeCurrent) timeCurrent.textContent = formatTime(audioPlayer.currentTime);
-      updateLyricsHighlight(audioPlayer.currentTime);
-    });
+      player.addEventListener('timeupdate', () => {
+        if (player !== activePlayer) return;
+        if (isNaN(player.duration)) return;
+        const progress = (player.currentTime / player.duration) * 100;
+        if (progressBar) progressBar.value = progress;
+        if (timeCurrent) timeCurrent.textContent = formatTime(player.currentTime);
+        updateLyricsHighlight(player.currentTime);
 
-    audioPlayer.addEventListener('loadedmetadata', () => {
-      if (timeTotal) timeTotal.textContent = formatTime(audioPlayer.duration);
-    });
-
-    audioPlayer.addEventListener('ended', () => {
-      const isAutoplayChecked = (autoplayToggle && autoplayToggle.checked) || (mobileAutoplayToggle && mobileAutoplayToggle.checked);
-      if (isRepeat) {
-        audioPlayer.currentTime = 0;
-        audioPlayer.play();
-      } else if (isShuffle && playlist.length > 0) {
-        let randomIndex = Math.floor(Math.random() * playlist.length);
-        loadTrack(randomIndex);
-      } else if (isAutoplayChecked && playlist.length > 0) {
-        let nextIndex = currentTrackIndex + 1;
-        if (nextIndex >= playlist.length) {
-          nextIndex = 0;
+        if (player.duration - player.currentTime < 8) {
+          preloadNextTrack();
         }
-        loadTrack(nextIndex);
-      }
-    });
+      });
+
+      player.addEventListener('loadedmetadata', () => {
+        if (player !== activePlayer) return;
+        if (timeTotal) timeTotal.textContent = formatTime(player.duration);
+      });
+
+      player.addEventListener('ended', () => {
+        if (player !== activePlayer) return;
+        playNextTrackGapless();
+      });
+    }
+
+    setupAudioPlayer(player1);
+    setupAudioPlayer(player2);
+
+    player1.volume = 0.8;
+    player2.volume = 0.8;
 
     if (progressBar) {
       progressBar.addEventListener('input', (e) => {
-        if (isNaN(audioPlayer.duration)) return;
-        const targetTime = (e.target.value / 100) * audioPlayer.duration;
-        audioPlayer.currentTime = targetTime;
+        if (isNaN(activePlayer.duration)) return;
+        const targetTime = (e.target.value / 100) * activePlayer.duration;
+        activePlayer.currentTime = targetTime;
       });
     }
 
     if (volumeSlider) {
       volumeSlider.addEventListener('input', (e) => {
         const volume = e.target.value / 100;
-        audioPlayer.volume = volume;
+        player1.volume = volume;
+        player2.volume = volume;
         previousVolume = volume;
         isMuted = volume === 0;
         if (volumeValDisplay) volumeValDisplay.textContent = `${Math.round(volume * 100)}%`;
@@ -1251,14 +1359,16 @@
     if (muteBtn) {
       muteBtn.addEventListener('click', () => {
         if (isMuted) {
-          audioPlayer.volume = previousVolume;
+          player1.volume = previousVolume;
+          player2.volume = previousVolume;
           if (volumeSlider) volumeSlider.value = previousVolume * 100;
           isMuted = false;
           if (volumeValDisplay) volumeValDisplay.textContent = `${Math.round(previousVolume * 100)}%`;
           updateVolumeUI(previousVolume);
         } else {
-          previousVolume = audioPlayer.volume;
-          audioPlayer.volume = 0;
+          previousVolume = activePlayer.volume || 0.8;
+          player1.volume = 0;
+          player2.volume = 0;
           if (volumeSlider) volumeSlider.value = 0;
           isMuted = true;
           if (volumeValDisplay) volumeValDisplay.textContent = `0%`;
@@ -1395,7 +1505,7 @@
               }
             }, 150);
           }).catch(err => {
-            console.error("Fullscreen request failed", err);
+            console.error(err);
           });
         } else {
           document.exitFullscreen().then(() => {
