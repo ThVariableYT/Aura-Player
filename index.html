@@ -5,8 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <title>Aura Player</title>
+  <link rel="preload" href="./SF-Pro.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="./SF-Pro-Display-Bold.otf" as="font" type="font/opentype" crossorigin />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js" defer></script>
   <style>
+    @font-face {
+      font-family: "SF Pro";
+      src: url("./SF-Pro.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "SF Pro Display";
+      src: url("./SF-Pro.ttf") format("truetype");
+      font-weight: 100 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "SF Pro Display";
+      src: url("./SF-Pro-Display-Bold.otf") format("opentype");
+      font-weight: 700 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --am-red: #fa243c;
       --am-red-hover: #ff3b52;
@@ -24,7 +50,8 @@
       --glass-border: rgba(255, 255, 255, 0.11);
       --popover-bg: rgba(34, 34, 38, 0.84);
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --audio-pulse: 1;
+      --font-text: "SF Pro", "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-display: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     }
 
     *, *::before, *::after {
@@ -43,7 +70,7 @@
       overflow: hidden;
       background-color: var(--bg-base);
       color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      font-family: var(--font-text);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       user-select: none;
@@ -72,6 +99,7 @@
       inset: 0;
       z-index: 0;
       overflow: hidden;
+      contain: strict;
       background: rgb(var(--c-deep));
       transition: background-color 1.4s ease;
     }
@@ -87,7 +115,7 @@
     .mesh-stage {
       position: absolute;
       inset: 0;
-      transform: scale(var(--audio-pulse));
+      transform: scale3d(1, 1, 1);
       transform-origin: center center;
       transition: opacity 0.8s ease;
       pointer-events: none;
@@ -107,7 +135,7 @@
     }
 
     .artwork-bleed--a {
-      filter: blur(74px) saturate(215%) brightness(0.86);
+      filter: blur(18px) saturate(135%);
       animation: swirlA 34s linear infinite;
     }
 
@@ -115,37 +143,35 @@
       inset: -44%;
       width: 188%;
       height: 188%;
-      filter: blur(96px) saturate(245%) brightness(0.76);
-      mix-blend-mode: screen;
+      filter: blur(24px) saturate(145%);
+      opacity: 0;
       animation: swirlB 46s linear infinite;
     }
 
     .artwork-bleed--a.visible {
-      opacity: 0.78;
+      opacity: 0.72;
     }
 
     .artwork-bleed--b.visible {
-      opacity: 0.44;
+      opacity: 0.36;
     }
 
     @keyframes swirlA {
-      0%   { transform: rotate(0deg) scale(1.04); }
-      50%  { transform: rotate(180deg) scale(1.12); }
-      100% { transform: rotate(360deg) scale(1.04); }
+      0%   { transform: rotate(0deg) scale3d(1.04, 1.04, 1); }
+      50%  { transform: rotate(180deg) scale3d(1.12, 1.12, 1); }
+      100% { transform: rotate(360deg) scale3d(1.04, 1.04, 1); }
     }
 
     @keyframes swirlB {
-      0%   { transform: rotate(360deg) scale(1.12) scaleX(-1); }
-      50%  { transform: rotate(180deg) scale(1.02) scaleX(-1); }
-      100% { transform: rotate(0deg) scale(1.12) scaleX(-1); }
+      0%   { transform: rotate(360deg) scale3d(-1.12, 1.12, 1); }
+      50%  { transform: rotate(180deg) scale3d(-1.02, 1.02, 1); }
+      100% { transform: rotate(0deg) scale3d(-1.12, 1.12, 1); }
     }
 
     .mesh-layer {
       position: absolute;
       inset: -25%;
-      filter: blur(84px) saturate(175%);
-      mix-blend-mode: screen;
-      opacity: 0.86;
+      opacity: 0.78;
       transition: opacity 0.8s ease;
       pointer-events: none;
     }
@@ -162,7 +188,7 @@
       height: 68vmax;
       top: -22%;
       left: -16%;
-      background: radial-gradient(circle, rgba(var(--c1), 0.92) 0%, rgba(var(--c1), 0) 72%);
+      background: radial-gradient(circle, rgba(var(--c1), 0.78) 0%, rgba(var(--c1), 0.36) 38%, rgba(var(--c1), 0) 72%);
       animation: drift1 16s ease-in-out infinite alternate;
     }
 
@@ -171,7 +197,7 @@
       height: 64vmax;
       bottom: -24%;
       right: -14%;
-      background: radial-gradient(circle, rgba(var(--c2), 0.88) 0%, rgba(var(--c2), 0) 72%);
+      background: radial-gradient(circle, rgba(var(--c2), 0.74) 0%, rgba(var(--c2), 0.34) 38%, rgba(var(--c2), 0) 72%);
       animation: drift2 19s ease-in-out infinite alternate;
     }
 
@@ -180,7 +206,7 @@
       height: 58vmax;
       top: 12%;
       right: 4%;
-      background: radial-gradient(circle, rgba(var(--c3), 0.82) 0%, rgba(var(--c3), 0) 72%);
+      background: radial-gradient(circle, rgba(var(--c3), 0.68) 0%, rgba(var(--c3), 0.3) 38%, rgba(var(--c3), 0) 72%);
       animation: drift3 14s ease-in-out infinite alternate;
     }
 
@@ -189,7 +215,7 @@
       height: 54vmax;
       bottom: 4%;
       left: 8%;
-      background: radial-gradient(circle, rgba(var(--c4), 0.78) 0%, rgba(var(--c4), 0) 72%);
+      background: radial-gradient(circle, rgba(var(--c4), 0.64) 0%, rgba(var(--c4), 0.28) 38%, rgba(var(--c4), 0) 72%);
       animation: drift4 21s ease-in-out infinite alternate;
     }
 
@@ -445,6 +471,7 @@
     }
 
     .track-title {
+      font-family: var(--font-display);
       font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -822,6 +849,7 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      contain: layout style;
       scrollbar-width: none;
       -ms-overflow-style: none;
       padding: 32vh 16px 40vh 4px;
@@ -838,24 +866,24 @@
       width: 100%;
       text-align: left;
       padding: 13px 0;
+      font-family: var(--font-display);
       font-size: clamp(1.5rem, 2.35vw, 2.25rem);
       font-weight: 700;
       line-height: 1.24;
       letter-spacing: -0.025em;
-      color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      opacity: 0.22;
       transform-origin: left center;
-      transform: scale(0.985) translate3d(0, 0, 0);
+      transform: scale3d(0.985, 0.985, 1);
       filter: blur(0px);
-      will-change: transform, opacity, filter;
       transition:
-        color 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.55s ease,
-        opacity 0.55s ease;
+        filter 0.78s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .lyric-line:hover {
-      color: rgba(255, 255, 255, 0.88) !important;
+      opacity: 0.92 !important;
       filter: blur(0px) !important;
     }
 
@@ -863,32 +891,62 @@
       filter: blur(0px);
     }
 
+    /* Gradual faint blur & opacity falloff on upcoming / distant lines */
     .lyric-line.dist-1 {
-      color: rgba(255, 255, 255, 0.44);
+      opacity: 0.56;
       filter: blur(0.4px);
     }
 
     .lyric-line.dist-2 {
-      color: rgba(255, 255, 255, 0.34);
+      opacity: 0.44;
       filter: blur(0.95px);
     }
 
-    .lyric-line.dist-far {
-      color: rgba(255, 255, 255, 0.26);
+    .lyric-line.dist-3 {
+      opacity: 0.34;
       filter: blur(1.6px);
     }
 
+    .lyric-line.dist-4 {
+      opacity: 0.25;
+      filter: blur(2.3px);
+    }
+
+    .lyric-line.dist-5 {
+      opacity: 0.19;
+      filter: blur(3.0px);
+    }
+
+    .lyric-line.dist-far {
+      opacity: 0.14;
+      filter: blur(3.6px);
+    }
+
     .lyric-line.is-past {
-      color: rgba(255, 255, 255, 0.30);
+      opacity: 0.30;
+    }
+
+    .lyric-line.is-past.dist-2 {
+      opacity: 0.22;
+    }
+
+    .lyric-line.is-past.dist-3 {
+      opacity: 0.16;
+    }
+
+    .lyric-line.is-past.dist-4,
+    .lyric-line.is-past.dist-5,
+    .lyric-line.is-past.dist-far {
+      opacity: 0.11;
     }
 
     .lyric-line.is-active {
-      color: #ffffff;
-      transform: scale(1.022) translate3d(0, 0, 0);
+      opacity: 1;
+      transform: scale3d(1.022, 1.022, 1);
       filter: blur(0px);
     }
 
-    /* Apple Music Syllable-Synced Liquid Sweep */
+    /* Apple Music Syllable-Synced Liquid Sweep (consistent text clip across all states -> zero transition flash) */
     .lyric-word-group {
       display: inline-block;
       white-space: nowrap;
@@ -898,30 +956,22 @@
       display: inline-block;
       --p: 0;
       --lift: 0px;
-      color: rgba(255, 255, 255, 0.38);
-      transform: translate3d(0, var(--lift), 0);
-      will-change: transform;
-      transition: color 0.45s ease;
-    }
-
-    .lyric-line.is-past .lyric-syllable {
-      color: rgba(255, 255, 255, 0.32);
-      transform: translate3d(0, 0, 0);
-    }
-
-    .lyric-line.is-active .lyric-syllable {
       background-image: linear-gradient(
         90deg,
         rgba(255, 255, 255, 1) 0%,
         rgba(255, 255, 255, 1) calc(var(--p) * 124% - 22%),
-        rgba(255, 255, 255, 0.38) calc(var(--p) * 124%),
-        rgba(255, 255, 255, 0.38) 100%
+        rgba(255, 255, 255, 0.52) calc(var(--p) * 124%),
+        rgba(255, 255, 255, 0.52) 100%
       );
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
       color: transparent;
-      transition: none;
+      transform: translate3d(0, var(--lift), 0);
+    }
+
+    .lyric-line.is-active .lyric-syllable {
+      will-change: transform;
     }
 
     /* Instrumental interlude breathing dots */
@@ -2083,6 +2133,7 @@
       const fileInputLrc = document.getElementById('file-input-lrc');
 
       const backdrop = document.getElementById('backdrop');
+      const meshStage = document.querySelector('.mesh-stage');
       const artworkBleedA = document.getElementById('artwork-bleed-a');
       const artworkBleedB = document.getElementById('artwork-bleed-b');
       const workspace = document.getElementById('workspace');
@@ -2207,7 +2258,8 @@
       // Lyrics engine state
       let currentLyricModel = { synced: false, lines: [], plainLines: [], rawText: '' };
       let lyricLineNodes = [];
-      let activeSyllableNodes = [];
+      let lineSyllableMeta = [];
+      let activeSyllableMeta = [];
       let interludeNode = null;
       let lastActiveLineIdx = -1;
       let manualScrollUntil = 0;
@@ -2218,6 +2270,8 @@
       let targetScrollTop = 0;
       let scrollAnimating = false;
       let smoothedAudioEnergy = 0;
+      let lastDisplayedTimeKey = '';
+      let lastScrubPct = -1;
 
       // Web Audio (subtle ambient pulse only, no gimmicky bars)
       let audioCtx = null;
@@ -2346,15 +2400,26 @@
           return;
         }
 
-        [artworkBleedA, artworkBleedB].forEach(el => {
-          el.src = src;
-          el.classList.add('visible');
-        });
-
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
           try {
+            // Pre-blur artwork once onto a compact 180x180 canvas so GPU upscaling is free at 60fps
+            const blurSize = 180;
+            const blurCanvas = document.createElement('canvas');
+            blurCanvas.width = blurSize;
+            blurCanvas.height = blurSize;
+            const bctx = blurCanvas.getContext('2d');
+            if (bctx) {
+              bctx.filter = 'blur(16px) saturate(215%) brightness(0.88)';
+              bctx.drawImage(img, -22, -22, blurSize + 44, blurSize + 44);
+              const preblurredUrl = blurCanvas.toDataURL('image/jpeg', 0.84);
+              artworkBleedA.src = preblurredUrl;
+              artworkBleedB.src = preblurredUrl;
+              artworkBleedA.classList.add('visible');
+              artworkBleedB.classList.add('visible');
+            }
+
             const canvas = document.createElement('canvas');
             const size = 32;
             canvas.width = size;
@@ -2568,7 +2633,8 @@
         currentLyricModel = model || { synced: false, lines: [], plainLines: [], rawText: '' };
         lyricsScroll.innerHTML = '';
         lyricLineNodes = [];
-        activeSyllableNodes = [];
+        lineSyllableMeta = [];
+        activeSyllableMeta = [];
         interludeNode = null;
         lastActiveLineIdx = -1;
         manualScrollUntil = 0;
@@ -2616,6 +2682,8 @@
           btn.dataset.index = idx;
           btn.setAttribute('aria-label', line.text);
 
+          const sylMetaList = [];
+
           if (line.words && line.words.length > 0) {
             // Group consecutive syllables without separating spaces so words never wrap mid-word
             let currentGroup = document.createElement('span');
@@ -2638,9 +2706,16 @@
               const syl = document.createElement('span');
               syl.className = 'lyric-syllable';
               syl.textContent = coreText;
-              syl.dataset.start = token.time;
-              syl.dataset.end = token.endTime;
               currentGroup.appendChild(syl);
+
+              sylMetaList.push({
+                el: syl,
+                start: token.time,
+                end: token.endTime,
+                dur: Math.max(0.06, token.endTime - token.time),
+                lastP: -1,
+                lastLift: -99
+              });
 
               if (trailingMatch) {
                 btn.appendChild(document.createTextNode(' '));
@@ -2670,6 +2745,7 @@
 
           lyricsScroll.appendChild(btn);
           lyricLineNodes.push(btn);
+          lineSyllableMeta.push(sylMetaList);
         });
 
         lyricsScroll.scrollTop = 0;
@@ -2752,28 +2828,49 @@
 
         // Update active/distance classes when active line changes
         if (activeIdx !== lastActiveLineIdx || immediateScroll) {
-          // Reset syllables on previously active line so it fades cleanly
-          if (lastActiveLineIdx !== -1 && lastActiveLineIdx !== activeIdx) {
-            activeSyllableNodes.forEach(s => {
-              s.style.setProperty('--p', '0');
-              s.style.setProperty('--lift', '0px');
-            });
-          }
-
           lastActiveLineIdx = activeIdx;
-          activeSyllableNodes = activeIdx !== -1
-            ? Array.from(lyricLineNodes[activeIdx].querySelectorAll('.lyric-syllable'))
-            : [];
+          activeSyllableMeta = activeIdx !== -1 ? (lineSyllableMeta[activeIdx] || []) : [];
 
           lyricLineNodes.forEach((node, idx) => {
-            node.classList.remove('is-active', 'is-past', 'dist-1', 'dist-2', 'dist-far');
+            node.classList.remove('is-active', 'is-past', 'dist-1', 'dist-2', 'dist-3', 'dist-4', 'dist-5', 'dist-far');
+            const sylList = lineSyllableMeta[idx];
+
             if (idx === activeIdx) {
               node.classList.add('is-active');
             } else {
-              if (idx < activeIdx) node.classList.add('is-past');
+              if (idx < activeIdx) {
+                node.classList.add('is-past');
+                // Keep finished syllables fully lit so parent opacity dims smoothly without vanishing
+                if (sylList) {
+                  for (let s = 0; s < sylList.length; s++) {
+                    const item = sylList[s];
+                    if (item.lastP !== 1) {
+                      item.el.style.setProperty('--p', '1');
+                      item.lastP = 1;
+                    }
+                    if (item.lastLift !== 0) {
+                      item.el.style.setProperty('--lift', '0px');
+                      item.lastLift = 0;
+                    }
+                  }
+                }
+              } else if (sylList) {
+                // Upcoming line: reset syllables to unsung state
+                for (let s = 0; s < sylList.length; s++) {
+                  const item = sylList[s];
+                  if (item.lastP !== 0) {
+                    item.el.style.setProperty('--p', '0');
+                    item.lastP = 0;
+                  }
+                  if (item.lastLift !== 0) {
+                    item.el.style.setProperty('--lift', '0px');
+                    item.lastLift = 0;
+                  }
+                }
+              }
+
               const dist = activeIdx === -1 ? idx + 1 : Math.abs(idx - activeIdx);
-              if (dist === 1) node.classList.add('dist-1');
-              else if (dist === 2) node.classList.add('dist-2');
+              if (dist <= 5) node.classList.add(`dist-${dist}`);
               else node.classList.add('dist-far');
             }
           });
@@ -2783,24 +2880,25 @@
           }
         }
 
-        // Continuous 60fps liquid syllable wipe & gentle float
-        if (activeIdx !== -1 && activeSyllableNodes.length > 0) {
-          for (let i = 0; i < activeSyllableNodes.length; i++) {
-            const syl = activeSyllableNodes[i];
-            const start = parseFloat(syl.dataset.start);
-            const end = parseFloat(syl.dataset.end);
-            const dur = Math.max(0.06, end - start);
-            const rawP = (currentTime - start) / dur;
-            const p = Math.max(0, Math.min(1, rawP));
-
-            // Smooth ease-out curve for the wipe + gentle sine float while singing
+        // Continuous 60fps liquid syllable wipe & gentle float (only writes DOM styles when values change)
+        if (activeIdx !== -1 && activeSyllableMeta.length > 0) {
+          for (let i = 0; i < activeSyllableMeta.length; i++) {
+            const item = activeSyllableMeta[i];
+            const rawP = (currentTime - item.start) / item.dur;
+            const p = rawP <= 0 ? 0 : (rawP >= 1 ? 1 : rawP);
             const easedP = p < 1 ? 1 - Math.pow(1 - p, 1.35) : 1;
             const lift = p > 0 && p < 1
               ? -2.2 * Math.sin(p * Math.PI)
               : (p >= 1 ? -0.4 : 0);
 
-            syl.style.setProperty('--p', easedP.toFixed(4));
-            syl.style.setProperty('--lift', `${lift.toFixed(2)}px`);
+            if (Math.abs(easedP - item.lastP) > 0.002 || (easedP === 0 && item.lastP !== 0) || (easedP === 1 && item.lastP !== 1)) {
+              item.el.style.setProperty('--p', easedP.toFixed(3));
+              item.lastP = easedP;
+            }
+            if (Math.abs(lift - item.lastLift) > 0.04 || (lift === 0 && item.lastLift !== 0)) {
+              item.el.style.setProperty('--lift', `${lift.toFixed(2)}px`);
+              item.lastLift = lift;
+            }
           }
         }
       }
@@ -2857,21 +2955,30 @@
             }
             if (!isScrubbing && Number.isFinite(activePlayer.duration) && activePlayer.duration > 0) {
               const pct = (activePlayer.currentTime / activePlayer.duration) * 100;
-              scrubberFill.style.width = `${pct}%`;
-              scrubberHit.setAttribute('aria-valuenow', Math.round(pct));
-              updateTimeLabels(activePlayer.currentTime, activePlayer.duration);
+              if (Math.abs(pct - lastScrubPct) > 0.05) {
+                scrubberFill.style.width = `${pct.toFixed(2)}%`;
+                lastScrubPct = pct;
+              }
+              const timeKey = `${Math.floor(activePlayer.currentTime)}:${Math.floor(activePlayer.duration)}:${showRemainingTime ? 1 : 0}`;
+              if (timeKey !== lastDisplayedTimeKey) {
+                lastDisplayedTimeKey = timeKey;
+                scrubberHit.setAttribute('aria-valuenow', Math.round(pct));
+                updateTimeLabels(activePlayer.currentTime, activePlayer.duration);
+              }
             }
-            if (analyser && freqData && dynamicBackdropEnabled) {
+            if (analyser && freqData && dynamicBackdropEnabled && meshStage) {
               analyser.getByteFrequencyData(freqData);
               let low = 0;
               for (let i = 0; i < 16; i++) low += freqData[i];
               const rawEnergy = low / 16 / 255;
               smoothedAudioEnergy += (rawEnergy - smoothedAudioEnergy) * (1 - Math.exp(-8 * dt));
-              document.documentElement.style.setProperty('--audio-pulse', (1 + smoothedAudioEnergy * 0.08).toFixed(4));
+              const scale = (1 + smoothedAudioEnergy * 0.075).toFixed(4);
+              meshStage.style.transform = `scale3d(${scale}, ${scale}, 1)`;
             }
-          } else if (smoothedAudioEnergy > 0.001) {
+          } else if (smoothedAudioEnergy > 0.001 && meshStage) {
             smoothedAudioEnergy *= Math.exp(-5 * dt);
-            document.documentElement.style.setProperty('--audio-pulse', (1 + smoothedAudioEnergy * 0.08).toFixed(4));
+            const scale = (1 + smoothedAudioEnergy * 0.075).toFixed(4);
+            meshStage.style.transform = `scale3d(${scale}, ${scale}, 1)`;
           }
 
           rafSyncId = requestAnimationFrame(tick);
@@ -2937,10 +3044,10 @@
         actx.stroke();
 
         actx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        actx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+        actx.font = '600 22px "SF Pro Display", "SF Pro", -apple-system, sans-serif';
         actx.fillText('LATE NIGHT', 42, 514);
         actx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-        actx.font = '400 17px -apple-system, BlinkMacSystemFont, sans-serif';
+        actx.font = '400 17px "SF Pro", -apple-system, sans-serif';
         actx.fillText('Studio Session', 42, 542);
 
         const artUrl = artCanvas.toDataURL('image/png');
@@ -3924,8 +4031,9 @@
         dynamicBackdropEnabled = !dynamicBackdropEnabled;
         backdrop.classList.toggle('pure-dark', !dynamicBackdropEnabled);
         backdropModeLabel.textContent = dynamicBackdropEnabled ? 'On' : 'Off';
-        if (!dynamicBackdropEnabled) {
-          document.documentElement.style.setProperty('--audio-pulse', '1');
+        if (!dynamicBackdropEnabled && meshStage) {
+          smoothedAudioEnergy = 0;
+          meshStage.style.transform = 'scale3d(1, 1, 1)';
         }
         localStorage.setItem('aura-dynamic-backdrop', dynamicBackdropEnabled ? '1' : '0');
       });
