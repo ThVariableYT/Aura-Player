@@ -267,6 +267,13 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
+      opacity: 0.84;
+      transition: opacity 0.3s ease;
+    }
+
+    .topbar:hover,
+    .topbar:focus-within {
+      opacity: 1;
     }
 
     .brand {
@@ -414,6 +421,31 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      perspective: 900px;
+    }
+
+    .artwork-halo {
+      position: absolute;
+      inset: 4%;
+      width: 92%;
+      height: 92%;
+      border-radius: 22px;
+      object-fit: cover;
+      filter: blur(26px) saturate(165%);
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale3d(0.86, 0.86, 1);
+      transition: opacity 0.75s ease, transform 0.75s var(--spring);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .artwork-halo.visible {
+      opacity: 0.30;
+    }
+
+    .artwork-halo.visible.is-playing {
+      opacity: 0.68;
+      transform: translate3d(0, 18px, 0) scale3d(1.04, 1.04, 1);
     }
 
     .artwork-frame {
@@ -422,15 +454,42 @@
       border-radius: 14px;
       overflow: hidden;
       position: relative;
+      z-index: 1;
       background: linear-gradient(145deg, rgba(46, 46, 52, 0.92), rgba(26, 26, 30, 0.96));
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
-      transform: scale(0.90);
-      transition: transform 0.6s var(--spring), box-shadow 0.6s var(--spring);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+      transform: scale3d(0.90, 0.90, 1);
+      transition: transform 0.65s var(--spring), box-shadow 0.65s var(--spring);
+      will-change: transform;
     }
 
     .artwork-frame.is-playing {
-      transform: scale(1);
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58), 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+      transform: scale3d(1, 1, 1);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.56),
+        0 10px 24px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+    }
+
+    .artwork-frame.tilting {
+      transition: transform 0.12s ease-out, box-shadow 0.65s var(--spring);
+    }
+
+    .artwork-sheen {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at var(--sx, 50%) var(--sy, 25%), rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 62%);
+      transition: opacity 0.35s ease;
+    }
+
+    .artwork-wrap:hover .artwork-sheen {
+      opacity: 1;
     }
 
     .artwork-img {
@@ -441,11 +500,13 @@
       object-fit: cover;
       display: block;
       opacity: 0;
-      transition: opacity 0.4s ease;
+      transform: scale3d(0.98, 0.98, 1);
+      transition: opacity 0.48s ease, transform 0.58s var(--spring);
     }
 
     .artwork-img.loaded {
       opacity: 1;
+      transform: scale3d(1, 1, 1);
     }
 
     .artwork-placeholder {
@@ -453,7 +514,10 @@
       inset: 0;
       display: grid;
       place-items: center;
-      color: rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.28);
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(155deg, rgba(58, 58, 66, 0.72), rgba(24, 24, 28, 0.92));
     }
 
     /* Track Title + More */
@@ -468,6 +532,15 @@
     .track-meta-text {
       min-width: 0;
       flex: 1;
+    }
+
+    .track-meta-text.is-entering {
+      animation: metaFadeUp 0.45s var(--spring) both;
+    }
+
+    @keyframes metaFadeUp {
+      from { opacity: 0.2; transform: translate3d(0, 7px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .track-title {
@@ -536,9 +609,7 @@
     }
 
     .popover-menu {
-      position: absolute;
-      right: 0;
-      bottom: calc(100% + 8px);
+      position: fixed;
       width: 224px;
       padding: 6px;
       border-radius: 14px;
@@ -547,7 +618,7 @@
       -webkit-backdrop-filter: blur(42px) saturate(180%);
       border: 0.5px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      z-index: 40;
+      z-index: 60;
       transform-origin: bottom right;
       opacity: 0;
       transform: scale(0.92) translateY(4px);
@@ -694,16 +765,18 @@
       display: grid;
       place-items: center;
       color: rgba(255, 255, 255, 0.88);
-      transition: transform 0.15s var(--spring), background-color 0.15s ease, color 0.15s ease;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease;
     }
 
     .transport-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
+      transform: scale3d(1.06, 1.06, 1);
     }
 
     .transport-btn:active {
-      transform: scale(0.86);
+      transform: scale3d(0.84, 0.84, 1);
+      transition-duration: 0.1s;
     }
 
     .transport-btn--sm {
@@ -834,14 +907,14 @@
       flex-direction: column;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 0.28s ease, transform 0.35s var(--spring);
+      transform: translate3d(0, 14px, 0) scale3d(0.985, 0.985, 1);
+      transition: opacity 0.34s ease, transform 0.46s var(--spring);
     }
 
     .view-panel.is-visible {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
     }
 
     /* Synced Lyrics View */
@@ -893,33 +966,33 @@
 
     /* Gradual faint blur & opacity falloff on upcoming / distant lines */
     .lyric-line.dist-1 {
-      opacity: 0.56;
-      filter: blur(0.4px);
+      opacity: 0.58;
+      filter: blur(0.35px);
     }
 
     .lyric-line.dist-2 {
-      opacity: 0.44;
-      filter: blur(0.95px);
+      opacity: 0.46;
+      filter: blur(0.8px);
     }
 
     .lyric-line.dist-3 {
-      opacity: 0.34;
-      filter: blur(1.6px);
+      opacity: 0.36;
+      filter: blur(1.35px);
     }
 
     .lyric-line.dist-4 {
-      opacity: 0.25;
-      filter: blur(2.3px);
+      opacity: 0.27;
+      filter: blur(1.95px);
     }
 
     .lyric-line.dist-5 {
-      opacity: 0.19;
-      filter: blur(3.0px);
+      opacity: 0.21;
+      filter: blur(2.5px);
     }
 
     .lyric-line.dist-far {
-      opacity: 0.14;
-      filter: blur(3.6px);
+      opacity: 0.15;
+      filter: blur(3.0px);
     }
 
     .lyric-line.is-past {
@@ -943,7 +1016,7 @@
     .lyric-line.is-active {
       opacity: 1;
       transform: scale3d(1.022, 1.022, 1);
-      filter: blur(0px);
+      filter: blur(0px) drop-shadow(0 2px 14px rgba(255, 255, 255, 0.14));
     }
 
     /* Apple Music Syllable-Synced Liquid Sweep (consistent text clip across all states -> zero transition flash) */
@@ -956,6 +1029,7 @@
       display: inline-block;
       --p: 0;
       --lift: 0px;
+      --s: 1;
       background-image: linear-gradient(
         90deg,
         rgba(255, 255, 255, 1) 0%,
@@ -967,7 +1041,8 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
       color: transparent;
-      transform: translate3d(0, var(--lift), 0);
+      transform-origin: center 75%;
+      transform: translate3d(0, var(--lift), 0) scale3d(var(--s), var(--s), 1);
     }
 
     .lyric-line.is-active .lyric-syllable {
@@ -979,16 +1054,20 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 14px 0;
+      padding: 0;
       opacity: 0;
       max-height: 0;
       overflow: hidden;
-      transition: opacity 0.35s ease, max-height 0.35s ease;
+      transform: scale3d(0.92, 0.92, 1);
+      transform-origin: left center;
+      transition: opacity 0.38s ease, max-height 0.4s var(--spring), padding 0.4s var(--spring), transform 0.4s var(--spring);
     }
 
     .interlude-dots.visible {
       opacity: 1;
       max-height: 52px;
+      padding: 14px 0;
+      transform: scale3d(1, 1, 1);
     }
 
     .interlude-dot {
@@ -1075,6 +1154,7 @@
     }
 
     .lyrics-empty h2 {
+      font-family: var(--font-display);
       font-size: 24px;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -1104,10 +1184,11 @@
       display: flex;
       flex-direction: column;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(36px) saturate(160%);
-      -webkit-backdrop-filter: blur(36px) saturate(160%);
-      border: 0.5px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.065);
+      backdrop-filter: blur(40px) saturate(170%);
+      -webkit-backdrop-filter: blur(40px) saturate(170%);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       overflow: hidden;
     }
 
@@ -1121,6 +1202,7 @@
     }
 
     .queue-title {
+      font-family: var(--font-display);
       font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.015em;
@@ -1186,12 +1268,23 @@
       gap: 12px;
       padding: 8px 10px;
       border-radius: 10px;
-      transition: background-color 0.14s ease;
+      transition: background-color 0.16s ease, transform 0.25s var(--spring);
+      animation: queueItemIn 0.36s var(--spring) both;
+      animation-delay: calc(var(--i, 0) * 24ms);
       cursor: pointer;
     }
 
+    @keyframes queueItemIn {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
     .queue-item:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .queue-item:active {
+      transform: scale3d(0.985, 0.985, 1);
     }
 
     .queue-item.is-current {
@@ -1400,6 +1493,15 @@
       padding: 0;
       box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
       overflow: hidden;
+    }
+
+    dialog.apple-dialog[open] {
+      animation: dialogPopIn 0.34s var(--spring) both;
+    }
+
+    @keyframes dialogPopIn {
+      from { opacity: 0; transform: scale3d(0.94, 0.94, 1) translate3d(0, 10px, 0); }
+      to   { opacity: 1; transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
     }
 
     dialog.apple-dialog::backdrop {
@@ -1685,6 +1787,14 @@
         padding-top: 4px;
       }
 
+      .popover-menu.mobile-anchored {
+        position: fixed;
+        top: 108px;
+        right: 22px;
+        bottom: auto;
+        transform-origin: top right;
+      }
+
       .lyrics-scroll {
         padding: 18vh 4px 24vh;
       }
@@ -1767,8 +1877,11 @@
         </button>
 
         <button id="fullscreen-btn" class="icon-circle-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="fs-enter-svg" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.2 6.8M2.5 13.5l4.3-4.3"/>
+          </svg>
+          <svg id="fs-exit-svg" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M13.5 6H10V2.5M2.5 10H6v3.5M10 6l3.5-3.5M6 10l-3.5 3.5"/>
           </svg>
         </button>
       </div>
@@ -1800,7 +1913,8 @@
           </div>
 
           <!-- Artwork -->
-          <div class="artwork-wrap">
+          <div class="artwork-wrap" id="artwork-wrap">
+            <img id="artwork-halo" class="artwork-halo" alt="" aria-hidden="true" />
             <div class="artwork-frame" id="artwork-frame">
               <div class="artwork-placeholder" id="artwork-placeholder" aria-hidden="true">
                 <svg width="72" height="72" viewBox="0 0 24 24" fill="currentColor">
@@ -1808,12 +1922,13 @@
                 </svg>
               </div>
               <img id="album-art" class="artwork-img" alt="Album Artwork" />
+              <div class="artwork-sheen" aria-hidden="true"></div>
             </div>
           </div>
 
           <!-- Track Title / Artist / More Menu -->
           <div class="track-meta-row">
-            <div class="track-meta-text">
+            <div class="track-meta-text" id="track-meta-text">
               <h1 class="track-title" id="song-title">Not Playing</h1>
               <p class="track-subtitle" id="song-artist">Drop audio files or play sample</p>
               <span class="lossless-badge" id="lossless-badge" hidden>
@@ -1830,37 +1945,6 @@
                   <circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/>
                 </svg>
               </button>
-              <div class="popover-menu" id="more-popover" role="menu">
-                <button class="popover-item" id="menu-track-info" role="menuitem">
-                  <span>Track Info</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-                    <circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 4.8v.4" stroke-linecap="round"/>
-                  </svg>
-                </button>
-                <button class="popover-item" id="menu-attach-lrc" role="menuitem">
-                  <span>Attach .LRC File…</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
-                    <path d="M4 3h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-3 2v-2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
-                  </svg>
-                </button>
-                <button class="popover-item" id="menu-paste-lrc" role="menuitem">
-                  <span>Paste or Edit Lyrics…</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
-                    <path d="M11.5 2.5l2 2L6 12H4v-2l7.5-7.5z"/>
-                  </svg>
-                </button>
-                <div class="popover-divider"></div>
-                <button class="popover-item" id="menu-toggle-backdrop" role="menuitem">
-                  <span>Dynamic Background</span>
-                  <span id="backdrop-mode-label" style="color: rgba(255,255,255,0.55); font-size: 12px;">On</span>
-                </button>
-                <button class="popover-item" id="menu-add-music" role="menuitem">
-                  <span>Add Audio Files…</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                    <path d="M8 3v10M3 8h10"/>
-                  </svg>
-                </button>
-              </div>
             </div>
           </div>
 
@@ -2120,6 +2204,39 @@
 
   <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
 
+  <!-- Shared Track Options Popover (anchored cleanly on both desktop and mobile) -->
+  <div class="popover-menu" id="more-popover" role="menu">
+    <button class="popover-item" id="menu-track-info" role="menuitem">
+      <span>Track Info</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 4.8v.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button class="popover-item" id="menu-attach-lrc" role="menuitem">
+      <span>Attach .LRC File…</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 3h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-3 2v-2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+      </svg>
+    </button>
+    <button class="popover-item" id="menu-paste-lrc" role="menuitem">
+      <span>Paste or Edit Lyrics…</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M11.5 2.5l2 2L6 12H4v-2l7.5-7.5z"/>
+      </svg>
+    </button>
+    <div class="popover-divider"></div>
+    <button class="popover-item" id="menu-toggle-backdrop" role="menuitem">
+      <span>Dynamic Background</span>
+      <span id="backdrop-mode-label" style="color: rgba(255,255,255,0.55); font-size: 12px;">On</span>
+    </button>
+    <button class="popover-item" id="menu-add-music" role="menuitem">
+      <span>Add Audio Files…</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M8 3v10M3 8h10"/>
+      </svg>
+    </button>
+  </div>
+
   <script>
     (() => {
       'use strict';
@@ -2138,9 +2255,12 @@
       const artworkBleedB = document.getElementById('artwork-bleed-b');
       const workspace = document.getElementById('workspace');
 
+      const artworkWrap = document.getElementById('artwork-wrap');
+      const artworkHalo = document.getElementById('artwork-halo');
       const artworkFrame = document.getElementById('artwork-frame');
       const albumArt = document.getElementById('album-art');
       const artworkPlaceholder = document.getElementById('artwork-placeholder');
+      const trackMetaText = document.getElementById('track-meta-text');
       const mobileMiniArtImg = document.getElementById('mobile-mini-art-img');
       const mobileMiniArtFallback = document.getElementById('mobile-mini-art-fallback');
       const mobileMiniTitle = document.getElementById('mobile-mini-title');
@@ -2199,6 +2319,8 @@
       const demoBtn = document.getElementById('demo-btn');
       const addFilesBtn = document.getElementById('add-files-btn');
       const fullscreenBtn = document.getElementById('fullscreen-btn');
+      const fsEnterSvg = document.getElementById('fs-enter-svg');
+      const fsExitSvg = document.getElementById('fs-exit-svg');
       const dropOverlay = document.getElementById('drop-overlay');
       const hudToast = document.getElementById('hud-toast');
 
@@ -2393,7 +2515,8 @@
       function extractPaletteFromImage(src) {
         if (!src) {
           applyBackdropPalette(DEFAULT_PALETTE);
-          [artworkBleedA, artworkBleedB].forEach(el => {
+          [artworkBleedA, artworkBleedB, artworkHalo].forEach(el => {
+            if (!el) return;
             el.classList.remove('visible');
             el.removeAttribute('src');
           });
@@ -2418,6 +2541,10 @@
               artworkBleedB.src = preblurredUrl;
               artworkBleedA.classList.add('visible');
               artworkBleedB.classList.add('visible');
+              if (artworkHalo) {
+                artworkHalo.src = preblurredUrl;
+                artworkHalo.classList.add('visible');
+              }
             }
 
             const canvas = document.createElement('canvas');
@@ -2523,7 +2650,7 @@
           return { synced: false, lines: [], plainLines: [], rawText: '' };
         }
 
-        const rawLines = rawText.replace(/\r\n?/g, '\n').split('\n');
+        const rawLines = rawText.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
         const lineTagRe = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
         const wordTagRe = /<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>/g;
         const offsetRe = /^\[offset:\s*([+-]?\d+)\s*\]$/i;
@@ -2536,6 +2663,7 @@
         }
 
         const parsedSynced = [];
+        const breakTimes = [];
         const plainFallback = [];
 
         for (const rawLine of rawLines) {
@@ -2552,7 +2680,10 @@
 
           if (timestamps.length > 0) {
             const contentAfterLineTags = trimmed.replace(lineTagRe, '').trim();
-            if (!contentAfterLineTags) continue;
+            if (!contentAfterLineTags) {
+              timestamps.forEach(ts => breakTimes.push(ts));
+              continue;
+            }
 
             // Check for Enhanced LRC word timestamps: <mm:ss.xx>word
             const words = [];
@@ -2620,10 +2751,10 @@
             }
           }
 
-          return { synced: true, lines: parsedSynced, plainLines: [], rawText };
+          return { synced: true, lines: parsedSynced, breakTimes: breakTimes.sort((a, b) => a - b), plainLines: [], rawText };
         }
 
-        return { synced: false, lines: [], plainLines: plainFallback, rawText };
+        return { synced: false, lines: [], breakTimes: [], plainLines: plainFallback, rawText };
       }
 
       // =========================================
@@ -2714,7 +2845,8 @@
                 end: token.endTime,
                 dur: Math.max(0.06, token.endTime - token.time),
                 lastP: -1,
-                lastLift: -99
+                lastLift: -99,
+                lastScale: -1
               });
 
               if (trailingMatch) {
@@ -2794,19 +2926,43 @@
         if (!currentLyricModel.synced || currentLyricModel.lines.length === 0) return;
 
         const lines = currentLyricModel.lines;
+        const breakTimes = currentLyricModel.breakTimes || [];
         let activeIdx = -1;
+        let lastPassedIdx = -1;
         for (let i = 0; i < lines.length; i++) {
           if (currentTime >= lines[i].time) {
             activeIdx = i;
+            lastPassedIdx = i;
           } else {
             break;
           }
         }
 
-        // Show breathing interlude dots during long intro or >5.5s instrumental gaps
+        // Check if an explicit LRC instrumental break marker sits between activeIdx and next line
+        let inExplicitBreak = false;
+        if (activeIdx >= 0 && breakTimes.length > 0) {
+          const lineTime = lines[activeIdx].time;
+          const nextLineTime = activeIdx < lines.length - 1 ? lines[activeIdx + 1].time : Infinity;
+          for (let b = 0; b < breakTimes.length; b++) {
+            const bt = breakTimes[b];
+            if (bt > lineTime + 0.2 && bt < nextLineTime - 0.3 && currentTime >= bt) {
+              inExplicitBreak = true;
+              activeIdx = -1;
+              break;
+            }
+          }
+        }
+
+        // Show breathing interlude dots during intro, explicit breaks, or >6s instrumental gaps
         if (interludeNode) {
           let showInterlude = false;
-          if (activeIdx === -1 && lines[0].time > 2.8 && currentTime < lines[0].time - 0.6) {
+          if (inExplicitBreak && lastPassedIdx >= 0 && lastPassedIdx < lines.length - 1) {
+            const nextEl = lyricLineNodes[lastPassedIdx + 1];
+            if (interludeNode.nextSibling !== nextEl) {
+              lyricsScroll.insertBefore(interludeNode, nextEl);
+            }
+            showInterlude = true;
+          } else if (lastPassedIdx === -1 && lines[0].time > 2.8 && currentTime < lines[0].time - 0.6) {
             if (interludeNode.previousSibling !== null) {
               lyricsScroll.insertBefore(interludeNode, lyricLineNodes[0]);
             }
@@ -2838,7 +2994,8 @@
             if (idx === activeIdx) {
               node.classList.add('is-active');
             } else {
-              if (idx < activeIdx) {
+              const isPastLine = activeIdx !== -1 ? idx < activeIdx : idx <= lastPassedIdx;
+              if (isPastLine) {
                 node.classList.add('is-past');
                 // Keep finished syllables fully lit so parent opacity dims smoothly without vanishing
                 if (sylList) {
@@ -2851,6 +3008,10 @@
                     if (item.lastLift !== 0) {
                       item.el.style.setProperty('--lift', '0px');
                       item.lastLift = 0;
+                    }
+                    if (item.lastScale !== 1) {
+                      item.el.style.setProperty('--s', '1');
+                      item.lastScale = 1;
                     }
                   }
                 }
@@ -2866,10 +3027,15 @@
                     item.el.style.setProperty('--lift', '0px');
                     item.lastLift = 0;
                   }
+                  if (item.lastScale !== 1) {
+                    item.el.style.setProperty('--s', '1');
+                    item.lastScale = 1;
+                  }
                 }
               }
 
-              const dist = activeIdx === -1 ? idx + 1 : Math.abs(idx - activeIdx);
+              const refIdx = activeIdx !== -1 ? activeIdx : lastPassedIdx;
+              const dist = refIdx === -1 ? idx + 1 : Math.abs(idx - refIdx);
               if (dist <= 5) node.classList.add(`dist-${dist}`);
               else node.classList.add('dist-far');
             }
@@ -2880,16 +3046,16 @@
           }
         }
 
-        // Continuous 60fps liquid syllable wipe & gentle float (only writes DOM styles when values change)
+        // Continuous 60fps liquid syllable wipe, float, & subtle swell (only writes DOM styles when values change)
         if (activeIdx !== -1 && activeSyllableMeta.length > 0) {
           for (let i = 0; i < activeSyllableMeta.length; i++) {
             const item = activeSyllableMeta[i];
             const rawP = (currentTime - item.start) / item.dur;
             const p = rawP <= 0 ? 0 : (rawP >= 1 ? 1 : rawP);
             const easedP = p < 1 ? 1 - Math.pow(1 - p, 1.35) : 1;
-            const lift = p > 0 && p < 1
-              ? -2.2 * Math.sin(p * Math.PI)
-              : (p >= 1 ? -0.4 : 0);
+            const sinArc = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+            const lift = p > 0 && p < 1 ? -2.3 * sinArc : (p >= 1 ? -0.4 : 0);
+            const swell = p > 0 && p < 1 ? 1 + 0.032 * sinArc : 1;
 
             if (Math.abs(easedP - item.lastP) > 0.002 || (easedP === 0 && item.lastP !== 0) || (easedP === 1 && item.lastP !== 1)) {
               item.el.style.setProperty('--p', easedP.toFixed(3));
@@ -2898,6 +3064,10 @@
             if (Math.abs(lift - item.lastLift) > 0.04 || (lift === 0 && item.lastLift !== 0)) {
               item.el.style.setProperty('--lift', `${lift.toFixed(2)}px`);
               item.lastLift = lift;
+            }
+            if (Math.abs(swell - item.lastScale) > 0.001 || (swell === 1 && item.lastScale !== 1)) {
+              item.el.style.setProperty('--s', swell.toFixed(4));
+              item.lastScale = swell;
             }
           }
         }
@@ -3201,7 +3371,9 @@
           nowLabel.className = 'queue-section-label';
           nowLabel.textContent = 'Now Playing';
           queueList.appendChild(nowLabel);
-          queueList.appendChild(createQueueItemEl(playlist[currentTrackIndex], currentTrackIndex));
+          const curItem = createQueueItemEl(playlist[currentTrackIndex], currentTrackIndex);
+          curItem.style.setProperty('--i', '0');
+          queueList.appendChild(curItem);
         }
 
         const upNextIndices = [];
@@ -3223,8 +3395,10 @@
               ]
             : upNextIndices;
 
-          ordered.forEach(idx => {
-            queueList.appendChild(createQueueItemEl(playlist[idx], idx));
+          ordered.forEach((idx, orderPos) => {
+            const row = createQueueItemEl(playlist[idx], idx);
+            row.style.setProperty('--i', String(Math.min(8, orderPos + 1)));
+            queueList.appendChild(row);
           });
         }
       }
@@ -3328,8 +3502,11 @@
 
           extractPaletteFromImage(null);
           renderLyrics(null);
+          lastScrubPct = -1;
+          lastDisplayedTimeKey = '';
           updateTimeLabels(0, 0);
           scrubberFill.style.width = '0%';
+          scrubberHit.setAttribute('aria-valuenow', '0');
           return;
         }
 
@@ -3341,6 +3518,12 @@
         songArtist.textContent = subtitle;
         mobileMiniTitle.textContent = track.title;
         mobileMiniSub.textContent = subtitle;
+
+        if (trackMetaText) {
+          trackMetaText.classList.remove('is-entering');
+          void trackMetaText.offsetWidth;
+          trackMetaText.classList.add('is-entering');
+        }
 
         const ext = getExtension(track.fileName || '');
         losslessBadge.hidden = !isLosslessExt(ext);
@@ -3385,11 +3568,25 @@
           navigator.mediaSession.setActionHandler('previoustrack', handlePrevTrack);
           navigator.mediaSession.setActionHandler('nexttrack', handleNextTrack);
           navigator.mediaSession.setActionHandler('seekto', (details) => {
-            if (Number.isFinite(details.seekTime)) activePlayer.currentTime = details.seekTime;
+            if (Number.isFinite(details.seekTime)) seekToTime(details.seekTime);
           });
         } catch {
           // Ignore unsupported media session details
         }
+      }
+
+      function seekToTime(targetTime) {
+        const dur = activePlayer.duration;
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const clamped = Math.max(0, Math.min(dur, targetTime));
+        activePlayer.currentTime = clamped;
+        const pct = (clamped / dur) * 100;
+        lastScrubPct = pct;
+        lastDisplayedTimeKey = '';
+        scrubberFill.style.width = `${pct.toFixed(2)}%`;
+        scrubberHit.setAttribute('aria-valuenow', String(Math.round(pct)));
+        updateTimeLabels(clamped, dur);
+        syncLyricsAtTime(clamped, true);
       }
 
       function loadTrack(index, autoplay = true) {
@@ -3399,6 +3596,8 @@
 
         currentTrackIndex = index;
         preloadedIndex = -1;
+        lastScrubPct = -1;
+        lastDisplayedTimeKey = '';
 
         const track = playlist[index];
         activePlayer.src = track.src;
@@ -3406,6 +3605,7 @@
         activePlayer.load();
 
         scrubberFill.style.width = '0%';
+        scrubberHit.setAttribute('aria-valuenow', '0');
         updateTimeLabels(0, track.duration || 0);
         applyTrackToUI(track);
         updateQueueUI();
@@ -3422,13 +3622,15 @@
           URL.revokeObjectURL(removed.src);
         }
 
+        // Clear any stale preloaded audio whenever queue indices shift
+        inactivePlayer.pause();
+        inactivePlayer.removeAttribute('src');
+        preloadedIndex = -1;
+
         if (currentTrackIndex === index) {
           activePlayer.pause();
           activePlayer.removeAttribute('src');
           activePlayer.load();
-          inactivePlayer.pause();
-          inactivePlayer.removeAttribute('src');
-          preloadedIndex = -1;
 
           if (playlist.length > 0) {
             const nextIdx = Math.min(index, playlist.length - 1);
@@ -3444,9 +3646,9 @@
         updateQueueUI();
       }
 
-      function getNextTrackIndex(ignoreAutoplay = false) {
+      function getNextTrackIndex(manualAdvance = false) {
         if (playlist.length === 0) return -1;
-        if (repeatMode === 'one') return currentTrackIndex;
+        if (!manualAdvance && repeatMode === 'one') return currentTrackIndex;
 
         if (isShuffle && playlist.length > 1) {
           let rand = currentTrackIndex;
@@ -3456,13 +3658,13 @@
           return rand;
         }
 
-        if (!ignoreAutoplay && !isAutoplay && repeatMode !== 'all') {
+        if (!manualAdvance && !isAutoplay && repeatMode !== 'all') {
           return -1;
         }
 
         const next = currentTrackIndex + 1;
         if (next >= playlist.length) {
-          return repeatMode === 'all' || isAutoplay ? 0 : -1;
+          return manualAdvance || repeatMode === 'all' || isAutoplay ? 0 : -1;
         }
         return next;
       }
@@ -3499,9 +3701,12 @@
 
           currentTrackIndex = nextIdx;
           preloadedIndex = -1;
+          lastScrubPct = -1;
+          lastDisplayedTimeKey = '';
 
           const track = playlist[currentTrackIndex];
           scrubberFill.style.width = '0%';
+          scrubberHit.setAttribute('aria-valuenow', '0');
           updateTimeLabels(0, track.duration || 0);
           applyTrackToUI(track);
           updateQueueUI();
@@ -3686,7 +3891,31 @@
         setHidden(pauseSvg, !isPlaying);
         playPauseBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
         artworkFrame.classList.toggle('is-playing', isPlaying);
+        if (artworkHalo) artworkHalo.classList.toggle('is-playing', isPlaying);
         updateQueueUI();
+      }
+
+      // Subtle pointer 3D tilt & specular sheen on album artwork
+      if (artworkWrap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        artworkWrap.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const rect = artworkWrap.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = (e.clientX - rect.left) / rect.width;
+          const ny = (e.clientY - rect.top) / rect.height;
+          const rotY = (nx - 0.5) * 6.5;
+          const rotX = (0.5 - ny) * 6.5;
+          const s = artworkFrame.classList.contains('is-playing') ? 1 : 0.90;
+          artworkFrame.classList.add('tilting');
+          artworkFrame.style.transform = `scale3d(${s}, ${s}, 1) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+          artworkFrame.style.setProperty('--sx', `${(nx * 100).toFixed(1)}%`);
+          artworkFrame.style.setProperty('--sy', `${(ny * 100).toFixed(1)}%`);
+        });
+
+        artworkWrap.addEventListener('pointerleave', () => {
+          artworkFrame.classList.remove('tilting');
+          artworkFrame.style.transform = '';
+        });
       }
 
       function updateTimeLabels(current, duration) {
@@ -3859,6 +4088,25 @@
         if (!isScrubbing) scrubTooltip.classList.remove('active');
       });
 
+      scrubberHit.addEventListener('keydown', (e) => {
+        if (!Number.isFinite(activePlayer.duration) || activePlayer.duration <= 0) return;
+        if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          e.stopPropagation();
+          seekToTime(activePlayer.currentTime - 5);
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          e.stopPropagation();
+          seekToTime(activePlayer.currentTime + 5);
+        } else if (e.code === 'Home') {
+          e.preventDefault();
+          seekToTime(0);
+        } else if (e.code === 'End') {
+          e.preventDefault();
+          seekToTime(activePlayer.duration);
+        }
+      });
+
       function setVolume(val) {
         volume = Math.max(0, Math.min(1, val));
         player1.volume = volume;
@@ -3897,20 +4145,37 @@
       // =========================================
       // Popover & Dialogs (Get Info & Lyrics Editor)
       // =========================================
-      function toggleMorePopover(force) {
-        const next = typeof force === 'boolean' ? force : !morePopover.classList.contains('open');
+      function toggleMorePopover(force, anchorEl) {
+        const isOpen = morePopover.classList.contains('open');
+        const next = typeof force === 'boolean' ? force : !isOpen;
+        if (next && anchorEl) {
+          const rect = anchorEl.getBoundingClientRect();
+          const rightOffset = Math.max(12, window.innerWidth - rect.right);
+          const openBelow = rect.top < 240;
+          morePopover.style.right = `${rightOffset}px`;
+          if (openBelow) {
+            morePopover.style.top = `${rect.bottom + 8}px`;
+            morePopover.style.bottom = 'auto';
+            morePopover.style.transformOrigin = 'top right';
+          } else {
+            morePopover.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+            morePopover.style.top = 'auto';
+            morePopover.style.transformOrigin = 'bottom right';
+          }
+        }
         morePopover.classList.toggle('open', next);
         moreBtn.setAttribute('aria-expanded', String(next));
+        mobileMoreBtn.setAttribute('aria-expanded', String(next));
       }
 
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        toggleMorePopover();
+        toggleMorePopover(undefined, moreBtn);
       });
 
       mobileMoreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openInfoDialog();
+        toggleMorePopover(undefined, mobileMoreBtn);
       });
 
       document.addEventListener('click', () => toggleMorePopover(false));
@@ -4097,6 +4362,13 @@
         }
       });
 
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement);
+        setHidden(fsEnterSvg, isFs);
+        setHidden(fsExitSvg, !isFs);
+        fullscreenBtn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen');
+      });
+
       // =========================================
       // Global Window Drag & Drop
       // =========================================
@@ -4131,20 +4403,23 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
 
         switch (e.code) {
+          case 'Escape':
+            if (morePopover.classList.contains('open')) {
+              toggleMorePopover(false);
+            }
+            break;
           case 'Space':
             e.preventDefault();
             playPauseBtn.click();
             break;
           case 'ArrowLeft':
             if (Number.isFinite(activePlayer.duration)) {
-              activePlayer.currentTime = Math.max(0, activePlayer.currentTime - 5);
-              syncLyricsAtTime(activePlayer.currentTime, true);
+              seekToTime(activePlayer.currentTime - 5);
             }
             break;
           case 'ArrowRight':
             if (Number.isFinite(activePlayer.duration)) {
-              activePlayer.currentTime = Math.min(activePlayer.duration, activePlayer.currentTime + 5);
-              syncLyricsAtTime(activePlayer.currentTime, true);
+              seekToTime(activePlayer.currentTime + 5);
             }
             break;
           case 'ArrowUp':
